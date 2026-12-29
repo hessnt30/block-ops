@@ -1,14 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { Controls } from "@/components/Controls";
 import { LogViewer } from "@/components/LogViewer";
+import { ServerInfo } from "@/components/ServerInfo";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ApiError, api, hasCapability } from "@/lib/api";
-import { formatDuration, formatTimestamp } from "@/lib/format";
 import type { Me, ServerState } from "@/lib/types";
 
 export function Dashboard() {
@@ -82,7 +83,17 @@ export function Dashboard() {
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
-            <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-2xl">BlockOps</h1>
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <Image
+                src="/android-chrome-192x192.png"
+                alt=""
+                width={36}
+                height={36}
+                loading="eager"
+                className="size-8 shrink-0 sm:size-9"
+              />
+              <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-2xl">BlockOps</h1>
+            </div>
             {status ? <StatusBadge state={status.state} /> : <StatusBadge state={"OFFLINE" as ServerState} />}
           </div>
           <div className="flex items-center justify-between gap-3 text-sm sm:justify-end sm:gap-4">
@@ -102,41 +113,7 @@ export function Dashboard() {
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-5">
-        <section className="rounded-2xl border border-line bg-card p-4 sm:p-5 lg:col-span-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">Server information</h2>
-          {statusQuery.isError ? (
-            <p className="mt-4 text-sm text-red-700">Could not load server status.</p>
-          ) : (
-            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 sm:gap-4">
-              <Info label="Minecraft" value={status?.minecraftOnline ? "Responding" : "Unreachable"} />
-              <Info label="Docker" value={status?.dockerState ?? "unknown"} />
-              <Info label="Players" value={`${status?.playersOnline ?? 0} / ${status?.playersMax ?? 0}`} />
-              <Info label="Latency" value={status?.latencyMs != null ? `${status.latencyMs} ms` : "—"} />
-              <Info label="Uptime" value={formatDuration(status?.uptimeSeconds)} />
-              <Info label="Last check" value={formatTimestamp(status?.lastChecked)} />
-            </dl>
-          )}
-          {status?.message ? <p className="mt-4 break-words text-xs text-muted">{status.message}</p> : null}
-
-          <h3 className="mt-6 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold uppercase tracking-[0.18em] text-muted sm:mt-8">
-            Online players
-            <span className="font-normal tracking-normal text-ink">
-              {status?.playersOnline ?? 0} / {status?.playersMax ?? 0}
-            </span>
-          </h3>
-          <div className="mt-3 divide-y divide-line">
-            {status?.players.length ? (
-              status.players.map((player) => (
-                <div key={`${player.id}-${player.username}`} className="flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0 truncate font-medium">{player.username}</span>
-                  <span className="shrink-0 font-mono text-sm text-muted">{formatDuration(player.sessionSeconds)}</span>
-                </div>
-              ))
-            ) : (
-              <p className="py-3 text-sm text-muted">Nobody is online.</p>
-            )}
-          </div>
-        </section>
+        <ServerInfo status={status} isError={statusQuery.isError} />
 
         <div className="flex lg:col-span-2">
           <Controls
@@ -154,20 +131,12 @@ export function Dashboard() {
           />
         </div>
 
-        <section className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5 lg:col-span-5">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-muted">Logs</h2>
-          <LogViewer lines={logsQuery.data?.lines ?? []} />
-        </section>
+        <LogViewer
+          lines={logsQuery.data?.lines}
+          loading={logsQuery.isLoading}
+          error={logsQuery.error?.message}
+        />
       </main>
-    </div>
-  );
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
-      <dd className="mt-1 break-words font-medium">{value}</dd>
     </div>
   );
 }
