@@ -1,0 +1,85 @@
+# Control panel only. BetterMC stays in its own Compose project.
+# Attach that container to the block-ops-minecraft network — see README.md.
+#
+# Images publish to Docker Hub as nicknats/block-ops-web and nicknats/block-ops-backend.
+# Override with DOCKERHUB_USER / IMAGE_TAG in .env if needed.
+
+services:
+  web:
+    image: ${DOCKERHUB_USER:-nicknats}/block-ops-web:${IMAGE_TAG:-latest}
+    build:
+      context: ./web
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - panel
+
+  backend:
+    image: ${DOCKERHUB_USER:-nicknats}/block-ops-backend:${IMAGE_TAG:-latest}
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/panel.db
+      PANEL_DOCKER_HOST: tcp://docker-proxy:2375
+    volumes:
+      - panel-data:/app/data
+    depends_on:
+      docker-proxy:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - panel
+      - minecraft
+
+  # Narrow Docker API for the backend. Do not publish this service.
+  # The proxy still has the host socket; FastAPI is limited to what we enable here.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:0.2.0
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      POST: 1
+      ALLOW_RESTARTS: 1
+      INFO: 1
+      EXEC: 0
+      IMAGES: 0
+      NETWORKS: 0
+      VOLUMES: 0
+      BUILD: 0
+      COMMIT: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - panel
+
+volumes:
+  panel-data:
+
+networks:
+  panel:
+    driver: bridge
+  minecraft:
+    name: block-ops-minecraft
+    driver: bridge
