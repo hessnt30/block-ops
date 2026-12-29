@@ -41,8 +41,18 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
+def get_active_user(user: User = Depends(get_current_user)) -> User:
+    if user.must_change_password:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Password change required")
+    return user
+
+
+def current_session_id(request: Request) -> str:
+    return hash_session_token(request.cookies.get(settings.session_cookie_name) or "")
+
+
 def require_capability(capability: Capability):
-    def _dependency(user: User = Depends(get_current_user)) -> User:
+    def _dependency(user: User = Depends(get_active_user)) -> User:
         if not has_capability(user.role, capability):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
         return user

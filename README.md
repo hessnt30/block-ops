@@ -46,7 +46,7 @@ On Linux, these commands assume your user can run `docker` without `sudo`. If yo
 
 ## Installation
 
-Run steps 1 through 6 in the same terminal window. Each block can be copied and pasted as a whole.
+Run steps 1 and 2 in the same terminal window. Each block can be copied and pasted as a whole.
 
 ### 1. Choose your settings
 
@@ -60,7 +60,6 @@ MC_MEMORY="4G"                 # RAM for Minecraft
 MC_PORT="25565"                # Port players connect to
 MC_MOTD="My Minecraft Server"  # Message shown in the server list
 MC_MAX_PLAYERS="10"
-ADMIN_USER="admin"             # Your BlockOps login (at least 3 characters)
 ```
 
 ### 2. Create the folder and secrets
@@ -189,7 +188,7 @@ EOF
 chmod +x start.sh stop.sh web-console/restart.sh
 ```
 
-### 5. Start BlockOps and create your login
+### 5. Start BlockOps and set your password
 
 Start BlockOps before Minecraft, because BlockOps creates the shared network.
 
@@ -202,11 +201,14 @@ Start BlockOps before Minecraft, because BlockOps creates the shared network.
 )
 ```
 
-Now create your admin account. You will be asked for a password of at least 8 characters. Nothing appears on screen while you type it.
+On its first start, BlockOps creates a temporary admin account. Open [http://localhost:3000](http://localhost:3000) and sign in with:
 
-```bash
-(cd web-console && docker compose exec backend python -m app.cli create-admin --username "$ADMIN_USER")
-```
+- **Username:** `admin`
+- **Password:** `changeme`
+
+BlockOps then asks you to choose your own password of at least 8 characters. Do this right away. Until you do, anyone who can reach the console can claim the account.
+
+If other people can already reach this machine, add `DEFAULT_ADMIN_PASSWORD=your-own-temporary-password` to `web-console/.env` before the first start.
 
 ### 6. Start Minecraft
 
@@ -216,7 +218,7 @@ Now create your admin account. You will be asked for a password of at least 8 ch
 
 The first start downloads Minecraft and generates the world, which usually takes a minute or two. Large modpacks can take 10 minutes or more.
 
-Open [http://localhost:3000](http://localhost:3000) and sign in. The dashboard shows `STARTING` while the server loads and `ONLINE` when it is ready. To confirm that commands work, send `list` from the command box.
+The dashboard shows `STARTING` while the server loads and `ONLINE` when it is ready. To confirm that commands work, send `list` from the command box.
 
 To play, add `localhost` in Minecraft's multiplayer menu. If you changed `MC_PORT`, use `localhost:PORT`.
 
@@ -293,14 +295,15 @@ BlockOps works with any Minecraft: Java Edition server running in Docker on the 
 
    If your server already has a fixed RCON password, put that password in this file.
 
-2. Start BlockOps and create your login.
+2. Start BlockOps.
 
    ```bash
    curl -fsSL -o compose.yml https://raw.githubusercontent.com/hessnt30/block-ops/main/compose.yml
    docker compose pull
    docker compose up -d --no-build --wait
-   docker compose exec backend python -m app.cli create-admin --username admin
    ```
+
+   Then open [http://localhost:3000](http://localhost:3000), sign in as `admin` with the password `changeme`, and choose a new password.
 
 3. Merge the following into your Minecraft Compose file, keeping your existing settings. The `environment` names are for `itzg/minecraft-server`. For other images, set `enable-rcon=true` and `rcon.password` in `server.properties`.
 
@@ -341,19 +344,25 @@ Use `./stop.sh` or the dashboard to stop Minecraft. `docker compose down` delete
 
 BlockOps starts automatically when the machine boots. If Minecraft is stopped after a reboot, start it from the dashboard or with `./start.sh`.
 
-### Add users
+### Manage your account and users
 
-There is no sign-up page. Create each account from the terminal:
+Open **Account** in the dashboard header to change your username or password and to sign out of other devices.
+
+Admins also get a **Users** tab there, where they can see every account and its role, add users, change roles, reset passwords, and delete accounts. Users who receive a temporary password from an admin must replace it the next time they sign in.
+
+There is no sign-up page. You can also create accounts from the terminal. You will be asked for a password, and nothing appears on screen while you type it.
 
 ```bash
 (cd web-console && docker compose exec backend python -m app.cli create-user --username friend --role MODERATOR)
 ```
 
-| Role | View status, players, and logs | Start, stop, restart | Send commands |
-| --- | --- | --- | --- |
-| `VIEWER` | Yes | No | No |
-| `MODERATOR` | Yes | Yes | No |
-| `ADMIN` | Yes | Yes | Yes |
+| Role | View status, players, and logs | Start, stop, restart | Send commands | Manage users |
+| --- | --- | --- | --- | --- |
+| `VIEWER` | Yes | No | No | No |
+| `MODERATOR` | Yes | Yes | No | No |
+| `ADMIN` | Yes | Yes | Yes | Yes |
+
+To skip the default `admin` account, run `create-admin --username yourname` in place of `create-user` before your first sign-in. This removes the unused default account.
 
 Admins can also read the audit log of logins, server actions, and commands through the API at `/api/audit`.
 
@@ -408,7 +417,7 @@ whitelist on
 
 ### Exposing the web console with HTTPS
 
-Plain HTTP sends passwords unencrypted. To reach the console from outside your home, use a VPN such as Tailscale or put it behind HTTPS. These steps use Nginx and Let's Encrypt on Ubuntu or Debian.
+Change the default admin password before you expose the console. Plain HTTP sends passwords unencrypted. To reach the console from outside your home, use a VPN such as Tailscale or put it behind HTTPS. These steps use Nginx and Let's Encrypt on Ubuntu or Debian.
 
 1. Create a DNS A record for a domain such as `mcadmin.example.com` pointing at your public IP, and forward ports 80 and 443 to this machine.
 2. In `web-console/compose.yml`, change `"3000:3000"` to `"127.0.0.1:3000:3000"` so only Nginx can reach the web UI.
@@ -463,7 +472,7 @@ rmdir web-console.tmp
 (cd web-console && docker compose up -d --build --wait)
 ```
 
-Then continue with creating your admin account. To update later, run `(cd web-console && git pull && docker compose up -d --build)`.
+Then continue with your first sign-in. To update later, run `(cd web-console && git pull && docker compose up -d --build)`.
 
 ## Configuration reference
 
@@ -477,6 +486,7 @@ BlockOps reads its settings from `web-console/.env`. Only the values written dur
 | `RCON_HOST` | `bettermc` | Hostname used for commands |
 | `RCON_PORT` | `25575` | RCON port inside the container |
 | `RCON_PASSWORD` | empty | Must match the Minecraft server's RCON password |
+| `DEFAULT_ADMIN_PASSWORD` | `changeme` | Temporary admin password, used only on a fresh install. Leave empty to skip creating the account |
 | `SESSION_SECRET` | `change-me-now` | A long random string for this installation |
 | `SESSION_SECURE` | `false` | Set to `true` only when using HTTPS |
 | `SESSION_TTL_HOURS` | `168` | How long a login lasts |
@@ -545,6 +555,7 @@ Stopping from the dashboard sends `stop` over RCON so the world saves cleanly, a
 
 ### Security
 
+- The default admin is created only when no users exist. Until its password is changed, the backend blocks access to the server. Changing it signs out any other sessions that used the default password.
 - Passwords are hashed with Argon2id. Sessions use random tokens in `HttpOnly`, `SameSite=Lax` cookies, and only a SHA-256 hash of each token is stored.
 - State-changing requests must include the `X-Requested-With: MinecraftPanel` header or come from an origin in `ALLOWED_ORIGINS`.
 - Every API route checks the user's role on the server.
@@ -553,13 +564,24 @@ Stopping from the dashboard sends `stop` over RCON so the world saves cleanly, a
 
 ### API
 
-All routes except `/api/health` and `/api/auth/login` require a session. `POST` requests need the `X-Requested-With: MinecraftPanel` header.
+All routes except `/api/health`, `/api/auth/setup`, and `/api/auth/login` require a session. `POST` requests need the `X-Requested-With: MinecraftPanel` header.
 
 ```text
 GET  /api/health
+GET  /api/auth/setup
 POST /api/auth/login
+POST /api/auth/change-password
 POST /api/auth/logout
 GET  /api/auth/me
+POST /api/auth/username
+GET  /api/auth/sessions
+POST /api/auth/sessions/{id}/revoke
+POST /api/auth/sessions/revoke-others
+GET  /api/users
+POST /api/users
+POST /api/users/{id}/role
+POST /api/users/{id}/reset-password
+POST /api/users/{id}/delete
 GET  /api/server/status
 POST /api/server/start
 POST /api/server/stop
@@ -589,7 +611,6 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate   # Windows: source .venv/Scripts/activate
 pip install -r requirements.txt
-python -m app.cli create-admin --username admin
 python -m uvicorn app.main:app --reload --port 8000
 ```
 

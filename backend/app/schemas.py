@@ -21,11 +21,58 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class ChangePasswordRequest(CamelModel):
+    new_password: str = Field(min_length=1, max_length=256)
+    current_password: str | None = Field(default=None, max_length=256)
+
+
+class RenameRequest(CamelModel):
+    username: str = Field(min_length=1, max_length=128)
+
+
+class SessionInfo(CamelModel):
+    id: str
+    current: bool
+    created_at: str
+    expires_at: str
+    ip_address: str | None = None
+    user_agent: str | None = None
+
+
+class UserInfo(CamelModel):
+    id: int
+    username: str
+    role: Role
+    must_change_password: bool
+    created_at: str
+    last_login_at: str | None = None
+
+
+class CreateUserRequest(CamelModel):
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=256)
+    role: Role = Role.VIEWER
+
+
+class RoleRequest(CamelModel):
+    role: Role
+
+
+class ResetPasswordRequest(CamelModel):
+    password: str = Field(min_length=1, max_length=256)
+
+
+class SetupResponse(CamelModel):
+    default_credentials_active: bool
+
+
 class MeResponse(CamelModel):
     id: int
     username: str
     role: Role
     capabilities: list[Capability]
+    must_change_password: bool = False
+    created_at: str | None = None
 
 
 class OnlinePlayer(CamelModel):

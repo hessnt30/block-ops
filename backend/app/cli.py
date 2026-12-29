@@ -4,12 +4,13 @@ import argparse
 import getpass
 import sys
 
+from app.accounts import unclaimed_default_admin
 from app.database import SessionLocal, init_db
 from app.models import Role, User
 from app.security import hash_password
 
 
-def create_user(username: str, password: str, role: Role) -> User:
+def create_user(username: str, password: str, role: Role, replace_default: bool = False) -> User:
     if len(username) < 3:
         raise SystemExit("Username must be at least 3 characters")
     if len(password) < 8:
@@ -18,6 +19,11 @@ def create_user(username: str, password: str, role: Role) -> User:
     init_db()
     db = SessionLocal()
     try:
+        # Don't leave the unclaimed default admin behind once a real one exists.
+        pending = unclaimed_default_admin(db) if replace_default else None
+        if pending is not None:
+            db.delete(pending)
+            db.flush()
         existing = db.query(User).filter(User.username == username).one_or_none()
         if existing:
             raise SystemExit(f"User '{username}' already exists")
@@ -25,6 +31,8 @@ def create_user(username: str, password: str, role: Role) -> User:
         db.add(user)
         db.commit()
         db.refresh(user)
+        if pending is not None:
+            print("Removed the unused default admin account")
         print(f"Created {role.value} user '{username}' (id={user.id})")
         return user
     finally:
@@ -47,7 +55,7 @@ def main() -> None:
     args = parser.parse_args()
     password = args.password or getpass.getpass("Password: ")
     if args.command == "create-admin":
-        create_user(args.username, password, Role.ADMIN)
+        create_user(args.username, password, Role.ADMIN, replace_default=True)
     elif args.command == "create-user":
         create_user(args.username, password, Role(args.role))
     else:

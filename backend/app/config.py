@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 168
     session_secure: bool = False
 
+    # Temporary password for the admin seeded into an empty database. Empty disables seeding.
+    default_admin_password: str = "changeme"
+
     database_path: str = "./data/panel.db"
 
     minecraft_container: str = "bettermc"

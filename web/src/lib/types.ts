@@ -22,6 +22,30 @@ export type Me = {
   username: string;
   role: Role;
   capabilities: Capability[];
+  mustChangePassword?: boolean;
+  createdAt?: string | null;
+};
+
+export type SessionInfo = {
+  id: string;
+  current: boolean;
+  createdAt: string;
+  expiresAt: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+};
+
+export type UserInfo = {
+  id: number;
+  username: string;
+  role: Role;
+  mustChangePassword: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+};
+
+export type SetupStatus = {
+  defaultCredentialsActive: boolean;
 };
 
 export type OnlinePlayer = {

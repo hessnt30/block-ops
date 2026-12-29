@@ -19,3 +19,8 @@ class SlidingWindowLimiter:
         recent.append(now)
         self._hits[key] = recent
         return True
+
+    def blocked(self, key: str) -> bool:
+        now = time.monotonic()
+        recent = [stamp for stamp in self._hits.get(key, []) if now - stamp < self.window_seconds]
+        return len(recent) >= self.limit

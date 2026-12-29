@@ -2,7 +2,7 @@ from collections.abc import Generator
 from pathlib import Path
 
 from fastapi import HTTPException
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
@@ -25,8 +25,19 @@ enable_sqlite_pragmas(engine)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
+def migrate(bind: Engine) -> None:
+    """Add columns that create_all cannot add to existing tables."""
+    columns = {column["name"] for column in inspect(bind).get_columns("users")}
+    if "must_change_password" not in columns:
+        with bind.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE users ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT 0")
+            )
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    migrate(engine)
 
 
 def get_db() -> Generator[Session, None, None]:
