@@ -12,7 +12,7 @@ const styles: Record<ServerState, string> = {
 export function StatusBadge({ state }: { state: ServerState }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold tracking-wide ring-1 ${styles[state]}`}
+      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide ring-1 sm:px-3 sm:text-sm ${styles[state]}`}
     >
       {state}
     </span>

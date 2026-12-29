@@ -60,11 +60,11 @@ export function Dashboard() {
   }
 
   if (meQuery.isLoading || (meQuery.isError && meQuery.error instanceof ApiError && meQuery.error.status === 401)) {
-    return <main className="p-8 text-muted">Loading…</main>;
+    return <main className="p-4 text-muted sm:p-8">Loading…</main>;
   }
 
   if (meQuery.isError || !meQuery.data) {
-    return <main className="p-8 text-red-700">Could not load your session.</main>;
+    return <main className="p-4 text-red-700 sm:p-8">Could not load your session.</main>;
   }
 
   const user: Me = meQuery.data;
@@ -80,23 +80,25 @@ export function Dashboard() {
   return (
     <div className="min-h-full">
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-moss">Home server</p>
-              <h1 className="text-2xl font-semibold tracking-tight">Better Minecraft</h1>
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss sm:text-xs sm:tracking-[0.22em]">
+                Home server
+              </p>
+              <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">Better Minecraft</h1>
             </div>
             {status ? <StatusBadge state={status.state} /> : <StatusBadge state={"OFFLINE" as ServerState} />}
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <div className="text-right">
-              <div className="font-medium">{user.username}</div>
+          <div className="flex items-center justify-between gap-3 text-sm sm:justify-end sm:gap-4">
+            <div className="min-w-0 sm:text-right">
+              <div className="truncate font-medium">{user.username}</div>
               <div className="text-xs uppercase tracking-wider text-muted">{user.role}</div>
             </div>
             <button
               type="button"
               onClick={logout}
-              className="rounded-lg border border-line px-3 py-1.5 hover:bg-paper"
+              className="shrink-0 rounded-lg border border-line px-3 py-2 hover:bg-paper"
             >
               Logout
             </button>
@@ -104,13 +106,13 @@ export function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-5 px-6 py-6 lg:grid-cols-5">
-        <section className="rounded-2xl border border-line bg-card p-5 lg:col-span-3">
+      <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-5">
+        <section className="rounded-2xl border border-line bg-card p-4 sm:p-5 lg:col-span-3">
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">Server information</h2>
           {statusQuery.isError ? (
             <p className="mt-4 text-sm text-red-700">Could not load server status.</p>
           ) : (
-            <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 sm:gap-4">
               <Info label="Minecraft" value={status?.minecraftOnline ? "Responding" : "Unreachable"} />
               <Info label="Docker" value={status?.dockerState ?? "unknown"} />
               <Info label="Players" value={`${status?.playersOnline ?? 0} / ${status?.playersMax ?? 0}`} />
@@ -119,20 +121,20 @@ export function Dashboard() {
               <Info label="Last check" value={formatTimestamp(status?.lastChecked)} />
             </dl>
           )}
-          {status?.message ? <p className="mt-4 text-xs text-muted">{status.message}</p> : null}
+          {status?.message ? <p className="mt-4 break-words text-xs text-muted">{status.message}</p> : null}
 
-          <h3 className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-muted">
+          <h3 className="mt-6 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold uppercase tracking-[0.18em] text-muted sm:mt-8">
             Online players
-            <span className="ml-2 font-normal tracking-normal text-ink">
+            <span className="font-normal tracking-normal text-ink">
               {status?.playersOnline ?? 0} / {status?.playersMax ?? 0}
             </span>
           </h3>
           <div className="mt-3 divide-y divide-line">
             {status?.players.length ? (
               status.players.map((player) => (
-                <div key={`${player.id}-${player.username}`} className="flex items-center justify-between py-2">
-                  <span className="font-medium">{player.username}</span>
-                  <span className="font-mono text-sm text-muted">{formatDuration(player.sessionSeconds)}</span>
+                <div key={`${player.id}-${player.username}`} className="flex items-center justify-between gap-3 py-2">
+                  <span className="min-w-0 truncate font-medium">{player.username}</span>
+                  <span className="shrink-0 font-mono text-sm text-muted">{formatDuration(player.sessionSeconds)}</span>
                 </div>
               ))
             ) : (
@@ -157,7 +159,7 @@ export function Dashboard() {
           />
         </div>
 
-        <section className="rounded-2xl border border-line bg-card p-5 lg:col-span-5">
+        <section className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5 lg:col-span-5">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-muted">Logs</h2>
           <LogViewer lines={logsQuery.data?.lines ?? []} />
         </section>
@@ -168,9 +170,9 @@ export function Dashboard() {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
-      <dd className="mt-1 font-medium">{value}</dd>
+      <dd className="mt-1 break-words font-medium">{value}</dd>
     </div>
   );
 }
