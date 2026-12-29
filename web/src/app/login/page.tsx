@@ -2,22 +2,28 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError, api } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const setupQuery = useQuery({ queryKey: ["setup"], queryFn: api.setup, gcTime: 0 });
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setPending(true);
     setError(null);
     try {
-      await api.login(username.trim(), password);
+      const user = await api.login(username.trim(), password);
+      // Drop anything cached for a previously signed-in account.
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "setup" });
+      queryClient.setQueryData(["me"], user);
       router.replace("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
@@ -43,6 +49,13 @@ export default function LoginPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-moss">Control panel</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">BlockOps</h1>
         <p className="mt-2 text-sm text-muted">Sign in with a local account. There is no public registration.</p>
+
+        {setupQuery.data?.defaultCredentialsActive ? (
+          <p className="mt-6 rounded-lg border border-line bg-paper px-3 py-2.5 text-sm">
+            First time here? Sign in with username <code className="font-semibold">admin</code> and password{" "}
+            <code className="font-semibold">changeme</code>. You will choose a new password next.
+          </p>
+        ) : null}
 
         <label className="mt-8 block text-sm font-medium">
           Username

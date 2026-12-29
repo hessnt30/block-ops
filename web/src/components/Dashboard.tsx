@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { ChangePassword } from "@/components/ChangePassword";
 import { Controls } from "@/components/Controls";
 import { LogViewer } from "@/components/LogViewer";
 import { ServerInfo } from "@/components/ServerInfo";
@@ -31,7 +33,7 @@ export function Dashboard() {
   const statusQuery = useQuery({
     queryKey: ["status"],
     queryFn: api.status,
-    enabled: Boolean(meQuery.data),
+    enabled: Boolean(meQuery.data) && !meQuery.data?.mustChangePassword,
     refetchInterval: 5000,
   });
 
@@ -69,6 +71,21 @@ export function Dashboard() {
   }
 
   const user: Me = meQuery.data;
+
+  if (user.mustChangePassword) {
+    return (
+      <ChangePassword
+        username={user.username}
+        onChanged={(updated) => {
+          queryClient.removeQueries({ queryKey: ["setup"] });
+          queryClient.setQueryData(["me"], updated);
+        }}
+        onLogout={logout}
+        onSessionExpired={() => router.replace("/login")}
+      />
+    );
+  }
+
   const status = statusQuery.data;
   const busy =
     startMutation.isPending ||
@@ -97,17 +114,22 @@ export function Dashboard() {
             {status ? <StatusBadge state={status.state} /> : <StatusBadge state={"OFFLINE" as ServerState} />}
           </div>
           <div className="flex items-center justify-between gap-3 text-sm sm:justify-end sm:gap-4">
-            <div className="min-w-0 sm:text-right">
+            <div className="min-w-0 flex-1 sm:flex-none sm:text-right">
               <div className="truncate font-medium">{user.username}</div>
               <div className="text-xs uppercase tracking-wider text-muted">{user.role}</div>
             </div>
-            <button
-              type="button"
-              onClick={logout}
-              className="shrink-0 rounded-lg border border-line px-3 py-2 hover:bg-paper"
-            >
-              Logout
-            </button>
+            <div className="flex shrink-0 gap-2">
+              <Link href="/account" className="rounded-lg border border-line px-3 py-2 hover:bg-paper">
+                {hasCapability(user, "MANAGE_USERS") ? "Account & users" : "Account"}
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-line px-3 py-2 hover:bg-paper"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>

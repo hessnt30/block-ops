@@ -1,4 +1,14 @@
-import type { Capability, CommandResponse, LogsResponse, Me, ServerStatus } from "./types";
+import type {
+  Capability,
+  CommandResponse,
+  LogsResponse,
+  Me,
+  Role,
+  ServerStatus,
+  SessionInfo,
+  SetupStatus,
+  UserInfo,
+} from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -45,6 +55,20 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+function post<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, {
+    method: "POST",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.status < 500 && error.status !== 422 && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
+
 export function hasCapability(user: Me | null | undefined, capability: Capability): boolean {
   return Boolean(user?.capabilities.includes(capability));
 }
@@ -56,6 +80,19 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ username, password }),
     }),
+  setup: () => request<SetupStatus>("/api/auth/setup"),
+  changePassword: (newPassword: string, currentPassword?: string) =>
+    post<Me>("/api/auth/change-password", { newPassword, currentPassword }),
+  changeUsername: (username: string) => post<Me>("/api/auth/username", { username }),
+  sessions: () => request<SessionInfo[]>("/api/auth/sessions"),
+  revokeSession: (id: string) => post<{ status: string }>(`/api/auth/sessions/${id}/revoke`),
+  revokeOtherSessions: () => post<{ status: string }>("/api/auth/sessions/revoke-others"),
+  users: () => request<UserInfo[]>("/api/users"),
+  createUser: (username: string, password: string, role: Role) =>
+    post<UserInfo>("/api/users", { username, password, role }),
+  changeRole: (id: number, role: Role) => post<UserInfo>(`/api/users/${id}/role`, { role }),
+  resetPassword: (id: number, password: string) => post<UserInfo>(`/api/users/${id}/reset-password`, { password }),
+  deleteUser: (id: number) => post<{ status: string }>(`/api/users/${id}/delete`),
   logout: () => request<{ status: string }>("/api/auth/logout", { method: "POST" }),
   status: () => request<ServerStatus>("/api/server/status"),
   start: () => request<ServerStatus>("/api/server/start", { method: "POST" }),
