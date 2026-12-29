@@ -1,11 +1,11 @@
-# Nginx site for mcadmin.nick-hess.com
-# Copy to /etc/nginx/sites-available/mcadmin.nick-hess.com and enable it.
+# Nginx site for mcadmin.example.com
+# Copy to /etc/nginx/sites-available/mcadmin.example.com and enable it.
 # Run certbot after DNS points here.
 
 server {
     listen 80;
     listen [::]:80;
-    server_name mcadmin.nick-hess.com;
+    server_name mcadmin.example.com;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -19,10 +19,10 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name mcadmin.nick-hess.com;
+    server_name mcadmin.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/mcadmin.nick-hess.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/mcadmin.nick-hess.com/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/mcadmin.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mcadmin.example.com/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
