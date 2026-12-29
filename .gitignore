@@ -27,3 +27,4 @@ Thumbs.db
 *.gz
 
 deploy/
+block-ops-images.tar.gz
