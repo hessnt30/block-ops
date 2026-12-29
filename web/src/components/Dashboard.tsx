@@ -79,9 +79,9 @@ export function Dashboard() {
     status?.state === "RESTARTING";
 
   return (
-    <div className="min-h-full">
-      <header className="border-b border-line bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+    <div className="min-h-full lg:flex lg:h-dvh lg:min-h-[36rem] lg:flex-col">
+      <header className="shrink-0 border-b border-line bg-card">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4 lg:max-w-[100rem] lg:py-2.5">
           <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <Image
@@ -112,23 +112,25 @@ export function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-5">
-        <ServerInfo status={status} isError={statusQuery.isError} />
+      <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:min-h-0 lg:w-full lg:max-w-[100rem] lg:flex-1 lg:grid-cols-[25rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-4 lg:py-4 xl:grid-cols-[28rem_minmax(0,1fr)]">
+        <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:overflow-y-auto">
+          <ServerInfo status={status} isError={statusQuery.isError} />
 
-        <div className="flex lg:col-span-2">
-          <Controls
-            busy={Boolean(busy)}
-            canControl={hasCapability(user, "CONTROL_SERVER")}
-            canCommand={hasCapability(user, "SEND_COMMAND")}
-            state={status?.state ?? "OFFLINE"}
-            onStart={() => startMutation.mutate()}
-            onStop={() => stopMutation.mutate()}
-            onRestart={() => restartMutation.mutate()}
-            onCommand={async (command) => {
-              const result = await api.command(command);
-              return result.response;
-            }}
-          />
+          <div className="flex min-w-0 shrink-0">
+            <Controls
+              busy={Boolean(busy)}
+              canControl={hasCapability(user, "CONTROL_SERVER")}
+              canCommand={hasCapability(user, "SEND_COMMAND")}
+              state={status?.state ?? "OFFLINE"}
+              onStart={() => startMutation.mutate()}
+              onStop={() => stopMutation.mutate()}
+              onRestart={() => restartMutation.mutate()}
+              onCommand={async (command) => {
+                const result = await api.command(command);
+                return result.response;
+              }}
+            />
+          </div>
         </div>
 
         <LogViewer

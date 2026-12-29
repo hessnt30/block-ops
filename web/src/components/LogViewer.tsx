@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { isProblem, parseLogs, shortSource, type LogEntry, type LogLevel } from "@/lib/logs";
 
@@ -73,6 +73,17 @@ export function LogViewer({
     if (node && pinned.current) node.scrollTop = node.scrollHeight;
   }, [visible]);
 
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    // Keep the newest entries in view when the panel is resized.
+    const observer = new ResizeObserver(() => {
+      if (pinned.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   function followLatest() {
     pinned.current = true;
     setFollowing(true);
@@ -135,7 +146,7 @@ export function LogViewer({
         : "No log lines yet.";
 
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5 lg:col-span-5">
+    <section className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5 lg:flex lg:min-h-0 lg:flex-col lg:p-4">
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">Logs</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -174,7 +185,7 @@ export function LogViewer({
         </div>
       </div>
 
-      <div className="relative">
+      <div className="relative lg:min-h-0 lg:flex-1">
         <div
           ref={scroller}
           onScroll={onScroll}
@@ -182,7 +193,7 @@ export function LogViewer({
           aria-label="Server logs"
           aria-live="off"
           tabIndex={0}
-          className="h-80 overflow-y-auto rounded-xl bg-[#1c2420] py-2 font-mono text-xs leading-5 text-stone-200 [scrollbar-color:#4a5750_transparent] sm:h-[28rem]"
+          className="h-80 overflow-y-auto rounded-xl bg-[#1c2420] py-2 font-mono text-xs leading-5 text-stone-200 [scrollbar-color:#4a5750_transparent] sm:h-[28rem] lg:absolute lg:inset-0 lg:h-auto"
         >
           {visible.length ? (
             visible.map((entry) => (
