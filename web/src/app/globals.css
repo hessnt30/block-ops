@@ -44,3 +44,7 @@ button,
 input {
   touch-action: manipulation;
 }
+
+button {
+  cursor: pointer;
+}

@@ -48,7 +48,7 @@ export function Controls({
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+    <section className="flex h-full w-full flex-col rounded-2xl border border-line bg-card p-4 sm:p-5">
       <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">Controls</h2>
 
       {canControl ? (
@@ -83,7 +83,7 @@ export function Controls({
       )}
 
       {canCommand ? (
-        <form onSubmit={submitCommand} className="mt-6">
+        <form onSubmit={submitCommand} className="mt-6 lg:mt-auto lg:pt-6">
           <label className="text-sm font-medium">Minecraft command</label>
           <div className="mt-1 flex flex-col gap-2 sm:flex-row">
             <input

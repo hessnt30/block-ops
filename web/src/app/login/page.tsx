@@ -41,7 +41,7 @@ export default function LoginPage() {
         className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-[0_20px_50px_rgba(36,48,40,0.08)] sm:p-8"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-moss">Control panel</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Better Minecraft</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">BlockOps</h1>
         <p className="mt-2 text-sm text-muted">Sign in with a local account. There is no public registration.</p>
 
         <label className="mt-8 block text-sm font-medium">

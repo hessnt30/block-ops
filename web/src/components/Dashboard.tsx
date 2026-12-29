@@ -82,12 +82,7 @@ export function Dashboard() {
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss sm:text-xs sm:tracking-[0.22em]">
-                Home server
-              </p>
-              <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">Better Minecraft</h1>
-            </div>
+            <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-2xl">BlockOps</h1>
             {status ? <StatusBadge state={status.state} /> : <StatusBadge state={"OFFLINE" as ServerState} />}
           </div>
           <div className="flex items-center justify-between gap-3 text-sm sm:justify-end sm:gap-4">
@@ -143,7 +138,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <div className="lg:col-span-2">
+        <div className="flex lg:col-span-2">
           <Controls
             busy={Boolean(busy)}
             canControl={hasCapability(user, "CONTROL_SERVER")}
