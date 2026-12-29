@@ -48,16 +48,16 @@ export function Controls({
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-5">
+    <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
       <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">Controls</h2>
 
       {canControl ? (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 grid grid-cols-3 gap-2">
           <button
             type="button"
             disabled={busy || onlineish}
             onClick={onStart}
-            className="rounded-lg bg-moss px-4 py-2 text-sm font-medium text-white hover:bg-moss-dark disabled:opacity-40"
+            className="min-h-11 rounded-lg bg-moss px-2 py-2 text-sm font-medium text-white hover:bg-moss-dark disabled:opacity-40 sm:px-4"
           >
             Start
           </button>
@@ -65,7 +65,7 @@ export function Controls({
             type="button"
             disabled={busy || offline}
             onClick={() => setConfirm("stop")}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40"
+            className="min-h-11 rounded-lg border border-line px-2 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40 sm:px-4"
           >
             Stop
           </button>
@@ -73,7 +73,7 @@ export function Controls({
             type="button"
             disabled={busy || offline}
             onClick={() => setConfirm("restart")}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40"
+            className="min-h-11 rounded-lg border border-line px-2 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40 sm:px-4"
           >
             Restart
           </button>
@@ -85,47 +85,49 @@ export function Controls({
       {canCommand ? (
         <form onSubmit={submitCommand} className="mt-6">
           <label className="text-sm font-medium">Minecraft command</label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-col gap-2 sm:flex-row">
             <input
               value={command}
               onChange={(event) => setCommand(event.target.value)}
               placeholder="weather clear"
-              className="flex-1 rounded-lg border border-line bg-white px-3 py-2 font-mono text-sm outline-none ring-moss focus:ring-2"
+              className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2.5 font-mono text-base outline-none ring-moss focus:ring-2 sm:text-sm"
             />
             <button
               type="submit"
               disabled={sending || !command.trim()}
-              className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+              className="min-h-11 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-40 sm:w-auto"
             >
               Send
             </button>
           </div>
           {response ? (
-            <pre className="mt-3 overflow-auto rounded-lg bg-paper p-3 font-mono text-xs text-ink">{response}</pre>
+            <pre className="mt-3 overflow-auto break-words whitespace-pre-wrap rounded-lg bg-paper p-3 font-mono text-xs text-ink">
+              {response}
+            </pre>
           ) : null}
         </form>
       ) : null}
 
       {confirm ? (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl">
+        <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/30 p-4 sm:items-center">
+          <div className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-xl sm:p-6">
             <h3 className="text-lg font-semibold">
               {confirm === "stop" ? "Stop the server?" : "Restart the server?"}
             </h3>
             <p className="mt-2 text-sm text-muted">
               This uses a graceful shutdown so the world has time to save. It does not kill the container.
             </p>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
               <button
                 type="button"
-                className="rounded-lg px-3 py-2 text-sm"
+                className="min-h-11 rounded-lg px-3 py-2 text-sm"
                 onClick={() => setConfirm(null)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="rounded-lg bg-moss px-3 py-2 text-sm font-medium text-white"
+                className="min-h-11 rounded-lg bg-moss px-3 py-2 text-sm font-medium text-white"
                 onClick={() => {
                   if (confirm === "stop") {
                     onStop();

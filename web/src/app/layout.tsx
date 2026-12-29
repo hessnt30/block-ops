@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Providers } from "@/lib/providers";
@@ -19,10 +19,16 @@ export const metadata: Metadata = {
   description: "Local control panel for the BetterMC server",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
-      <body className="min-h-full bg-paper text-ink antialiased">
+      <body className="min-h-full overflow-x-hidden bg-paper text-ink antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

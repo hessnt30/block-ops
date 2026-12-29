@@ -19,7 +19,7 @@ export function LogViewer({ lines }: { lines: string[] }) {
   return (
     <pre
       ref={scroller}
-      className="h-80 overflow-auto rounded-xl bg-[#243028] p-4 font-mono text-xs leading-5 text-emerald-100"
+      className="h-56 overflow-auto rounded-xl bg-[#243028] p-3 font-mono text-[11px] leading-5 text-emerald-100 sm:h-80 sm:p-4 sm:text-xs"
     >
       {lines.length ? lines.join("\n") : "No log lines yet."}
     </pre>
