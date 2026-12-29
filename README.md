@@ -190,13 +190,30 @@ Images go to Docker Hub as:
 
 ### On this PC (build + push)
 
+Log in once:
+
 ```bash
 docker login
-docker compose build
-docker compose push
 ```
 
-That publishes `nicknats/block-ops-web:latest` and `nicknats/block-ops-backend:latest`.
+Then from Git Bash:
+
+```bash
+./scripts/build-and-push.sh
+```
+
+That builds and publishes `nicknats/block-ops-web:latest` and `nicknats/block-ops-backend:latest`. Pass a tag if you want something other than `latest`:
+
+```bash
+./scripts/build-and-push.sh 1.0.1
+```
+
+Equivalent manual commands:
+
+```bash
+docker compose build web backend
+docker compose push web backend
+```
 
 ### On Ubuntu (pull + run)
 
